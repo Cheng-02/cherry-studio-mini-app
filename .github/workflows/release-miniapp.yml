@@ -45,9 +45,6 @@ jobs:
       - name: Build main / preload / renderer
         run: npx electron-vite build
 
-      - name: Build utility processes
-        run: pnpm run build:utility-process
-
       - name: Package (unsigned)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'

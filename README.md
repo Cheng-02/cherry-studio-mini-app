@@ -57,7 +57,6 @@ pnpm typecheck:node    # 主进程 / preload / shared
 
 # 构建
 npx electron-vite build
-pnpm run build:utility-process
 ```
 
 启动开发模式（已在 Windows + Node 24 + pnpm 12 上验证）：
@@ -84,7 +83,7 @@ npx electron-vite dev
 
 ## 当前状态
 
-- `typecheck:web`、`typecheck:node`、`electron-vite build`、`build:utility-process` 均通过
+- `typecheck:web`、`typecheck:node`、`electron-vite build` 均通过
 - 主进程只注册桌面外壳、数据层与小程序运行时需要的服务；AI/Agent/MCP/知识库服务不再初始化
 - 精简时删除了被移除功能的专属测试，`pnpm test` 不再作为完整门禁
 - 上游的 `.github/workflows` 依赖 Cherry 官方仓库的 secrets/runner，在本仓库大概率不可用
