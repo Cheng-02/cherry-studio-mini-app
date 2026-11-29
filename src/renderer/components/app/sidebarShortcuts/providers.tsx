@@ -144,7 +144,4 @@ const miniAppProvider: SidebarShortcutProvider = {
  * knowledge / topic / file / code-CLI shortcut providers belonged to the
  * removed feature modules.
  */
-export const CORE_SIDEBAR_SHORTCUT_PROVIDERS: readonly SidebarShortcutProvider[] = [
-  appProvider,
-  miniAppProvider
-]
+export const CORE_SIDEBAR_SHORTCUT_PROVIDERS: readonly SidebarShortcutProvider[] = [appProvider, miniAppProvider]

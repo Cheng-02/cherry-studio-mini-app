@@ -4,13 +4,7 @@ import type { FC } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  Button,
-  Combobox,
-  type ComboboxOption,
-  Switch,
-  Tooltip
-} from '@cherrystudio/ui'
+import { Button, Combobox, type ComboboxOption, Switch, Tooltip } from '@cherrystudio/ui'
 import { usePreference } from '@data/hooks/usePreference'
 import { loggerService } from '@logger'
 import ResetIcon from '@renderer/components/icons/ResetIcon'
@@ -286,7 +280,6 @@ const AppearanceSettings: FC = () => {
             </SettingRow>
           </>
         )}
-
       </SettingGroup>
 
       <SettingGroup theme={theme}>
@@ -320,9 +313,7 @@ const AppearanceSettings: FC = () => {
             </div>
           </SelectorRow>
         </SettingRow>
-
       </SettingGroup>
-
 
       <SettingGroup theme={theme}>
         <SettingTitle>{t('settings.display.custom.css.label')}</SettingTitle>

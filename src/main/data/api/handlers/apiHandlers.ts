@@ -15,7 +15,6 @@ import type { ApiImplementation } from '@shared/data/api/types'
 
 import { agentChannelHandlers } from './agentChannels'
 import { agentHandlers } from './agents'
-import { agentSessionMessageHandlers } from './agentSessionMessages'
 import { agentSessionHandlers } from './agentSessions'
 import { agentWorkspaceHandlers } from './agentWorkspaces'
 import { aiUsageRecordHandlers } from './aiUsageRecords'
@@ -46,6 +45,20 @@ import { topicHandlers } from './topics'
 import { translateHandlers } from './translate'
 
 /**
+ * Endpoints whose domain was removed with the agent / knowledge stack. They
+ * stay in the shared contract for the remaining typed callers, but answering
+ * them fails loudly instead of returning `undefined`.
+ */
+const removedDataHandlers = new Proxy(
+  {},
+  {
+    get: (_target, path) => () => {
+      throw new Error(`Data API endpoint not available in this build: ${String(path)}`)
+    }
+  }
+) as ApiImplementation
+
+/**
  * Complete API handlers implementation
  * Must implement every path+method combination from ApiSchemas
  *
@@ -53,6 +66,7 @@ import { translateHandlers } from './translate'
  * TypeScript ensures exhaustive coverage - missing handlers cause compile errors.
  */
 export const apiHandlers: ApiImplementation = {
+  ...removedDataHandlers,
   ...apiGatewayPairedDeviceHandlers,
   ...agentHandlers,
   ...artifactHandlers,
@@ -68,7 +82,6 @@ export const apiHandlers: ApiImplementation = {
   ...paintingHandlers,
   ...providerHandlers,
   ...agentSessionHandlers,
-  ...agentSessionMessageHandlers,
   ...skillHandlers,
   ...knowledgeHandlers,
   ...translateHandlers,

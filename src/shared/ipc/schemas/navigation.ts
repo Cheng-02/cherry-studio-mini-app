@@ -1,54 +1,8 @@
 import * as z from 'zod'
 
-import { ComposerMessageTokenKindSchema } from '@shared/data/types/uiParts'
-import { AbsoluteFilePathSchema, FileTypeSchema } from '@shared/types/file'
 import type { ConversationDraft, ConversationNavigationTarget } from '@shared/types/navigation'
 
 import { defineRoute } from '../define'
-
-/**
- * Runtime form of {@link ConversationNavigationTarget}. The `z.ZodType<…>` annotation binds the
- * two structurally, so adding a field to the type without adding it here — which would silently
- * strip it on the request leg while the event leg carries it — is a compile error (repo
- * convention — see selection.ts / webSearch.ts).
- */
-const conversationNavigationTargetSchema: z.ZodType<ConversationNavigationTarget> = z.object({
-  conversationType: z.enum(['assistant', 'agent']),
-  conversationId: z.string().min(1)
-})
-
-const conversationDraftSchema: z.ZodType<ConversationDraft> = z.object({
-  text: z.string(),
-  tokens: z.array(
-    z.object({
-      id: z.string(),
-      kind: z.union([ComposerMessageTokenKindSchema, z.enum(['promptVariable', 'messagePart'])]),
-      label: z.string(),
-      icon: z.string().optional(),
-      description: z.string().optional(),
-      sourceMessageId: z.string().optional(),
-      promptText: z.string().optional(),
-      payload: z.unknown().optional(),
-      index: z.number(),
-      textOffset: z.number()
-    })
-  ),
-  files: z.array(
-    z.object({
-      fileTokenSourceId: z.string(),
-      path: AbsoluteFilePathSchema.optional(),
-      bytes: z.instanceof(Uint8Array).optional(),
-      mimeType: z.string().optional(),
-      name: z.string(),
-      origin_name: z.string(),
-      ext: z.string(),
-      size: z.number(),
-      type: FileTypeSchema,
-      composerFileKind: z.literal('pasted-text').optional()
-    })
-  ),
-  knowledgeBaseIds: z.array(z.string())
-})
 
 /**
  * Navigation IPC schemas — route or focus existing application content.
@@ -83,29 +37,6 @@ export const navigationRequestSchemas = {
   'navigation.ack_open_route': defineRoute({
     input: z.object({
       requestId: z.number().int().nonnegative()
-    }),
-    output: z.void()
-  }),
-  // Main serializes this operation per conversation and chooses one full-chrome
-  // destination after the on-demand ownership responses below. `draft` lands in
-  // that destination's composer for the conversation.
-  'navigation.focus_or_open_conversation': defineRoute({
-    input: z.object({
-      target: conversationNavigationTargetSchema,
-      title: z.string(),
-      draft: conversationDraftSchema.optional(),
-      messageId: z.string().min(1).nullable().optional()
-    }),
-    output: z.void()
-  }),
-  // Renderer replies use IpcContext.senderId as the trusted owner identity; no
-  // window id is accepted from the payload. The same requestId is reported once
-  // for the ownership snapshot and again after a selected renderer has committed
-  // the requested focus/open, keeping main's per-conversation lock alive until then.
-  'navigation.report_conversation_ownership': defineRoute({
-    input: z.object({
-      requestId: z.string().min(1),
-      ownsTarget: z.boolean()
     }),
     output: z.void()
   })

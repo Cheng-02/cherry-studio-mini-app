@@ -173,11 +173,7 @@ export default function Sidebar({
     entries,
     emptyHint: t('sidebar.empty_hint', { launchpad: t('title.launchpad') }),
     actions: (footerLayout: SidebarVisibleLayout) => (
-      <Tooltip
-        content={t('settings.title')}
-        placement="right"
-        delay={400}
-        fullWidthTrigger={footerLayout === 'full'}>
+      <Tooltip content={t('settings.title')} placement="right" delay={400} fullWidthTrigger={footerLayout === 'full'}>
         <Button
           type="button"
           variant="ghost"

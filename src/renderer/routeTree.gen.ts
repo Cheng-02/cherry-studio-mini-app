@@ -18,7 +18,6 @@ import { Route as SettingsAppearanceRouteImport } from './routes/settings/appear
 import { Route as SettingsDataRouteImport } from './routes/settings/data'
 import { Route as SettingsGeneralRouteImport } from './routes/settings/general'
 import { Route as SettingsNotificationsRouteImport } from './routes/settings/notifications'
-import { Route as SettingsProviderRouteImport } from './routes/settings/provider'
 import { Route as SettingsSearchRouteImport } from './routes/settings/search'
 import { Route as AppMiniAppIndexRouteImport } from './routes/app/mini-app.index'
 import { Route as AppMiniAppAppIdRouteImport } from './routes/app/mini-app/$appId'
@@ -68,11 +67,6 @@ const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => SettingsRoute,
 } as any)
-const SettingsProviderRoute = SettingsProviderRouteImport.update({
-  id: '/provider',
-  path: '/provider',
-  getParentRoute: () => SettingsRoute,
-} as any)
 const SettingsSearchRoute = SettingsSearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -98,7 +92,6 @@ export interface FileRoutesByFullPath {
   '/settings/data': typeof SettingsDataRoute
   '/settings/general': typeof SettingsGeneralRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
-  '/settings/provider': typeof SettingsProviderRoute
   '/settings/search': typeof SettingsSearchRoute
   '/settings/': typeof SettingsIndexRoute
   '/app/mini-app/$appId': typeof AppMiniAppAppIdRoute
@@ -112,7 +105,6 @@ export interface FileRoutesByTo {
   '/settings/data': typeof SettingsDataRoute
   '/settings/general': typeof SettingsGeneralRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
-  '/settings/provider': typeof SettingsProviderRoute
   '/settings/search': typeof SettingsSearchRoute
   '/settings': typeof SettingsIndexRoute
   '/app/mini-app/$appId': typeof AppMiniAppAppIdRoute
@@ -128,7 +120,6 @@ export interface FileRoutesById {
   '/settings/data': typeof SettingsDataRoute
   '/settings/general': typeof SettingsGeneralRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
-  '/settings/provider': typeof SettingsProviderRoute
   '/settings/search': typeof SettingsSearchRoute
   '/settings/': typeof SettingsIndexRoute
   '/app/mini-app/$appId': typeof AppMiniAppAppIdRoute
@@ -145,7 +136,6 @@ export interface FileRouteTypes {
     | '/settings/data'
     | '/settings/general'
     | '/settings/notifications'
-    | '/settings/provider'
     | '/settings/search'
     | '/settings/'
     | '/app/mini-app/$appId'
@@ -159,7 +149,6 @@ export interface FileRouteTypes {
     | '/settings/data'
     | '/settings/general'
     | '/settings/notifications'
-    | '/settings/provider'
     | '/settings/search'
     | '/settings'
     | '/app/mini-app/$appId'
@@ -174,7 +163,6 @@ export interface FileRouteTypes {
     | '/settings/data'
     | '/settings/general'
     | '/settings/notifications'
-    | '/settings/provider'
     | '/settings/search'
     | '/settings/'
     | '/app/mini-app/$appId'
@@ -251,13 +239,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsNotificationsRouteImport
       parentRoute: typeof SettingsRoute
     }
-    '/settings/provider': {
-      id: '/settings/provider'
-      path: '/provider'
-      fullPath: '/settings/provider'
-      preLoaderRoute: typeof SettingsProviderRouteImport
-      parentRoute: typeof SettingsRoute
-    }
     '/settings/search': {
       id: '/settings/search'
       path: '/search'
@@ -302,7 +283,6 @@ interface SettingsRouteChildren {
   SettingsDataRoute: typeof SettingsDataRoute
   SettingsGeneralRoute: typeof SettingsGeneralRoute
   SettingsNotificationsRoute: typeof SettingsNotificationsRoute
-  SettingsProviderRoute: typeof SettingsProviderRoute
   SettingsSearchRoute: typeof SettingsSearchRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
@@ -313,7 +293,6 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsDataRoute: SettingsDataRoute,
   SettingsGeneralRoute: SettingsGeneralRoute,
   SettingsNotificationsRoute: SettingsNotificationsRoute,
-  SettingsProviderRoute: SettingsProviderRoute,
   SettingsSearchRoute: SettingsSearchRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }

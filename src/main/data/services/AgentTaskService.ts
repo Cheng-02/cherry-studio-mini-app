@@ -37,9 +37,10 @@ import {
 import type { JobScheduleSnapshot, JobSnapshot } from '@shared/data/api/schemas/jobs'
 import type { CursorPaginationResponse, DataApiDataChangeEffect, ListOptions } from '@shared/data/api/types'
 
-import { DEFAULT_AGENT_TASK_TIMEOUT_MINUTES } from '../../ai/agents/agentTaskDefaults'
-
 const AGENT_TASK_TYPE = 'agent.task' as const
+
+/** Run timeout for an agent task turn. Local copy: the agent runtime is gone. */
+const DEFAULT_AGENT_TASK_TIMEOUT_MINUTES = 2
 
 /**
  * Reserved prompt marking a schedule as an agent heartbeat rather than a

@@ -157,11 +157,21 @@ export function useMiniAppRuntimeBinding(): void {
           }
         ]
       })
-    webviewRuntimeService.sync(
-      requests,
-      isWindowHidden ? 0 : (capacity ?? DEFAULT_MAX_KEEP_ALIVE_MINI_APPS)
-    )
-  }, [tabs, activeTabId, split, setSplit, splitMiniAppId, appIds, apps, byId, capacity, closeTabs, resources, isWindowHidden])
+    webviewRuntimeService.sync(requests, isWindowHidden ? 0 : (capacity ?? DEFAULT_MAX_KEEP_ALIVE_MINI_APPS))
+  }, [
+    tabs,
+    activeTabId,
+    split,
+    setSplit,
+    splitMiniAppId,
+    appIds,
+    apps,
+    byId,
+    capacity,
+    closeTabs,
+    resources,
+    isWindowHidden
+  ])
 
   useIpcOn('mini_app.runtime.evicted', ({ appId }) => {
     if (split?.appId === appId) setSplit(null)

@@ -125,20 +125,16 @@ export async function inspectSiteData(): Promise<CacheCleanupSizeSnapshot> {
 
 export async function clearNormalCache(): Promise<CacheCleanupGroupResult> {
   const paths = getCleanupPaths()
-  const [defaultSessionSteps, webviewSessionSteps, previewSessionSteps, traceStep, legacyTraceStep] = await Promise.all(
-    [
-      clearSessionNormalCache(session.defaultSession, 'default_session'),
-      clearSessionNormalCache(session.fromPartition('persist:webview'), 'webview_session'),
-      clearSessionNormalCache(session.fromPartition(HTML_ARTIFACT_PREVIEW_PARTITION), 'html_artifact_preview_session'),
-      captureStep('trace', () => application.get('TraceStorageService').cleanLocalData()),
-      removeCleanupTarget({ item: 'legacy_trace', path: paths.legacyTrace, kind: 'directory' })
-    ]
-  )
+  const [defaultSessionSteps, webviewSessionSteps, previewSessionSteps, legacyTraceStep] = await Promise.all([
+    clearSessionNormalCache(session.defaultSession, 'default_session'),
+    clearSessionNormalCache(session.fromPartition('persist:webview'), 'webview_session'),
+    clearSessionNormalCache(session.fromPartition(HTML_ARTIFACT_PREVIEW_PARTITION), 'html_artifact_preview_session'),
+    removeCleanupTarget({ item: 'legacy_trace', path: paths.legacyTrace, kind: 'directory' })
+  ])
   return resultFromSteps('normal_cache', [
     ...defaultSessionSteps,
     ...webviewSessionSteps,
     ...previewSessionSteps,
-    traceStep,
     legacyTraceStep
   ])
 }

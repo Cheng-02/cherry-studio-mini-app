@@ -1,11 +1,5 @@
 import * as z from 'zod'
 
-import {
-  WEBVIEW_ANNOTATION_LIMITS,
-  WebviewAnnotationSchema,
-  WebviewAnnotationTargetSchema
-} from '@shared/types/webviewAnnotation'
-
 import { defineRoute } from '../define'
 
 /**
@@ -33,17 +27,6 @@ export const webviewRequestSchemas = {
   'webview.set_visible': defineRoute({
     input: z.object({ webviewId: z.number(), visible: z.boolean() }),
     output: z.void()
-  }),
-  'webview.export_annotations': defineRoute({
-    input: z
-      .object({
-        webviewId: z.number().int().positive(),
-        documentSessionId: z.uuid(),
-        target: WebviewAnnotationTargetSchema,
-        annotations: z.array(WebviewAnnotationSchema).min(1).max(WEBVIEW_ANNOTATION_LIMITS.annotations)
-      })
-      .strict(),
-    output: z.string().max(WEBVIEW_ANNOTATION_LIMITS.exportMarkdown)
   }),
   'webview.print_to_pdf': defineRoute({ input: z.object({ webviewId: z.number() }), output: z.string().nullable() }),
   'webview.save_as_html': defineRoute({ input: z.object({ webviewId: z.number() }), output: z.string().nullable() })

@@ -16,8 +16,6 @@ export const webviewHandlers: IpcHandlersFor<typeof webviewRequestSchemas> = {
     application.get('WebviewService').setSpellCheckerEnabled(webviewId, isEnable, senderId),
   'webview.set_visible': async ({ webviewId, visible }, { senderId }) =>
     application.get('WebviewService').setGuestVisible(webviewId, visible, senderId),
-  'webview.export_annotations': async (input, { senderId }) =>
-    application.get('WebviewService').exportAnnotations(input, senderId),
   'webview.print_to_pdf': async ({ webviewId }, { senderId }) =>
     application.get('WebviewService').printWebviewToPDF(webviewId, senderId),
   'webview.save_as_html': async ({ webviewId }, { senderId }) =>

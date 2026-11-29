@@ -3,22 +3,16 @@ import { app, Notification as ElectronNotification } from 'electron'
 import { application } from '@application'
 import { type CreateNotificationRecordInput, notificationRecordService } from '@data/services/NotificationRecordService'
 import { loggerService } from '@logger'
-import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { BaseService, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
 import { WindowType } from '@main/core/window/types'
 import { t } from '@main/i18n'
 import { getFullChromeWindowInfos } from '@main/utils/fullChromeWindows'
 import type { UnifiedPreferenceKeyType } from '@shared/data/preference/preferenceTypes'
 import { NotificationTaskResultSchema, type TaskResultNotificationInput } from '@shared/data/types/notification'
-import type { ConversationNavigationTarget } from '@shared/types/navigation'
-import {
-  CONVERSATION_NOTIFICATION_ACTION_KEY,
-  type ConversationNotification,
-  type Notification,
-  type NotificationSource
-} from '@shared/types/notification'
+import { type ConversationNotification, type Notification, type NotificationSource } from '@shared/types/notification'
 import { redactSecretText, redactSecretTokens } from '@shared/utils/redaction'
 
-import { activateNotification, resolveNotificationConversationName } from './notificationActivation'
+import { activateNotification } from './notificationActivation'
 
 const logger = loggerService.withContext('NotificationService')
 
@@ -32,19 +26,7 @@ const OS_NOTIFICATION_PREF_KEYS = [
   'app.notification.usage.os.enabled'
 ] as const satisfies readonly UnifiedPreferenceKeyType[]
 
-function isConversationTarget(meta: unknown): meta is ConversationNavigationTarget {
-  if (!meta || typeof meta !== 'object') return false
-
-  const candidate = meta as Partial<ConversationNavigationTarget>
-  return (
-    (candidate.conversationType === 'assistant' || candidate.conversationType === 'agent') &&
-    typeof candidate.conversationId === 'string' &&
-    candidate.conversationId.length > 0
-  )
-}
-
 @Injectable('NotificationService')
-@DependsOn(['ConversationNavigationService'])
 @ServicePhase(Phase.WhenReady)
 export class NotificationService extends BaseService {
   private readonly activeNotifications = new Set<ElectronNotification>()
@@ -81,12 +63,9 @@ export class NotificationService extends BaseService {
       const enabled = preferences.get(`app.notification.center.${input.category}.enabled`)
       const result = input.target?.result
       const completion = input.kind === 'task-completion' || input.kind === 'queue-completion'
-      const active =
-        enabled &&
-        (completion || !!result) &&
-        input.target?.kind === 'conversation' &&
-        getFullChromeWindowInfos().some((window) => window.isFocused) &&
-        (await application.get('ConversationNavigationService').isActiveInFocusedWindow(input.target))
+      // This build has no conversations: a notification is never "already visible
+      // in the focused window", so it always goes through the normal path.
+      const active = false
       const suppressed = !enabled || (active && (completion || result?.status === 'succeeded'))
       const recordOnly = options.recordOnly || result?.status === 'cancelled' || (!!result && active)
       const initial = {
@@ -185,14 +164,6 @@ export class NotificationService extends BaseService {
     })
 
     electronNotification.on('click', () => {
-      if (notification.actionKey === CONVERSATION_NOTIFICATION_ACTION_KEY && isConversationTarget(notification.meta)) {
-        void application
-          .get('ConversationNavigationService')
-          .focusOrOpen(notification.meta, resolveNotificationConversationName(notification.meta))
-          .catch((error) => logger.error('Failed to open conversation from notification', error as Error))
-        return
-      }
-
       application.get('MainWindowService').showMainWindow()
       application.get('IpcApiService').broadcastToType(WindowType.Main, 'notification.clicked', notification)
     })

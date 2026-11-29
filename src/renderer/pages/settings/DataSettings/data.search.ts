@@ -58,5 +58,5 @@ export const entries: SettingsSearchEntry[] = [
     titleKey: 'settings.data.local.directory.label',
     panel: 'local_backup',
     groupKey: 'settings.data.local.title'
-  },
+  }
 ]

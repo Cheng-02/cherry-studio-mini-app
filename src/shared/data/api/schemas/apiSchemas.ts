@@ -66,6 +66,7 @@ import type { TranslateSchemas } from './translate'
 export type ApiSchemas = AssertValidSchemas<
   BrowserVisitSchemas &
     ApiGatewayPairedDeviceSchemas &
+    AgentSessionMessageSchemas &
     TopicSchemas &
     MessageSchemas &
     ModelSchemas &
@@ -87,7 +88,6 @@ export type ApiSchemas = AssertValidSchemas<
     AgentSchemas &
     ArtifactSchemas &
     SkillSchemas &
-    AgentSessionMessageSchemas &
     AgentSessionSchemas &
     AgentWorkspaceSchemas &
     AgentChannelSchemas &

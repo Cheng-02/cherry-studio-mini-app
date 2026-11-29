@@ -4,39 +4,17 @@ import { app, dialog, session, webContents } from 'electron'
 
 import { application } from '@application'
 import { loggerService } from '@logger'
-import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { BaseService, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
 import { getAppLanguage, t } from '@main/i18n'
 import type { WindowId } from '@shared/ipc/types'
-import type { WebviewAnnotation, WebviewAnnotationTarget } from '@shared/types/webviewAnnotation'
-import { getWebviewPartition, WebviewSecurityProfile } from '@shared/utils/webviewSecurity'
 
 import { isSafeExternalUrl } from '../../utils/externalUrlSafety'
-import { exportAnnotationDocument } from './annotationExport'
-import { AnnotationSession } from './AnnotationSession'
 import { HiddenGuestFreezer } from './HiddenGuestFreezer'
 import { RemoteDebuggingMonitor } from './RemoteDebuggingMonitor'
 
 const logger = loggerService.withContext('WebviewService')
 /** The one session site mini apps share; every other partition belongs to a policy this service must not touch. */
 const WEBVIEW_PARTITION = 'persist:webview'
-/** Sessions whose guests run the annotation preload: mini-app sites plus the agent browser panes. */
-const ANNOTATION_PARTITIONS = [
-  WEBVIEW_PARTITION,
-  getWebviewPartition(WebviewSecurityProfile.AgentBrowser),
-  getWebviewPartition(WebviewSecurityProfile.AgentDevPreview),
-  getWebviewPartition(WebviewSecurityProfile.AgentHtmlArtifact)
-] as const
-
-const isAnnotationCapableSession = (guestSession: Electron.Session) =>
-  ANNOTATION_PARTITIONS.some((partition) => guestSession === session.fromPartition(partition))
-
-interface ExportAnnotationsInput {
-  webviewId: number
-  documentSessionId: string
-  target: WebviewAnnotationTarget
-  annotations: WebviewAnnotation[]
-}
-
 /**
  * WebviewService handles the behavior of links opened from webview elements
  * It controls whether links should be opened within the application or in an external browser.
@@ -73,11 +51,9 @@ function configureOpenLinkExternal(webview: Electron.WebContents, isExternal: bo
 }
 
 @Injectable('WebviewService')
-@DependsOn(['BrowserSessionService'])
 @ServicePhase(Phase.WhenReady)
 export class WebviewService extends BaseService {
   private readonly preloadBindings = new Map<Electron.WebContents, () => void>()
-  private readonly annotationSessions = new Map<number, AnnotationSession>()
   private debuggingMonitor?: RemoteDebuggingMonitor
   private debuggingRevision = 0
   private readonly debuggingTargets = new Map<string, number>()
@@ -92,12 +68,8 @@ export class WebviewService extends BaseService {
   protected async onStop() {
     this.debuggingMonitor?.stop()
     this.hiddenGuests.dispose()
-    const annotationSessions = [...this.annotationSessions.values()]
-    for (const annotationSession of annotationSessions) annotationSession.dispose()
-    await Promise.all(annotationSessions.map((annotationSession) => annotationSession.waitForIdle()))
     for (const cleanup of this.preloadBindings.values()) cleanup()
     this.preloadBindings.clear()
-    this.annotationSessions.clear()
   }
 
   private initDebuggingMonitor() {
@@ -189,7 +161,7 @@ export class WebviewService extends BaseService {
     webContents.getAllWebContents().forEach((contents) => {
       if (contents.isDestroyed()) return
       this.attachWebviewPreload(contents)
-      this.initializeWebview(contents, true)
+      this.initializeWebview(contents)
     })
 
     const handler = (_: Electron.Event, contents: Electron.WebContents) => {
@@ -205,7 +177,7 @@ export class WebviewService extends BaseService {
 
     const preloadPath = application.getPath('feature.webview.preload_file')
     if (!existsSync(preloadPath)) {
-      logger.error(`Webview preload is missing, annotations and host shortcuts will not work: ${preloadPath}`)
+      logger.error(`Webview preload is missing, host shortcuts will not work: ${preloadPath}`)
       return
     }
 
@@ -237,29 +209,11 @@ export class WebviewService extends BaseService {
     this.preloadBindings.set(contents, cleanup)
   }
 
-  private initializeWebview(contents: Electron.WebContents, announceIfLoaded = false) {
+  private initializeWebview(contents: Electron.WebContents) {
     if (contents.isDestroyed()) return
-    // Apply before the webview-only guard so popup windows on these sessions are covered too.
-    if (
-      contents.session === session.fromPartition(WEBVIEW_PARTITION) ||
-      contents.session === session.fromPartition(getWebviewPartition(WebviewSecurityProfile.AgentBrowser))
-    ) {
+    if (contents.session === session.fromPartition(WEBVIEW_PARTITION)) {
       contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
     }
-    if (contents.getType?.() !== 'webview' || !isAnnotationCapableSession(contents.session)) {
-      return
-    }
-    const existing = this.annotationSessions.get(contents.id)
-    if (existing?.isFor(contents)) return
-    existing?.dispose()
-
-    const annotationSession = new AnnotationSession(contents, () => {
-      if (this.annotationSessions.get(contents.id) === annotationSession) {
-        this.annotationSessions.delete(contents.id)
-      }
-    })
-    this.annotationSessions.set(contents.id, annotationSession)
-    if (announceIfLoaded && !contents.isLoadingMainFrame()) annotationSession.announce()
   }
 
   private findOwnedGuest(webviewId: number, senderId: WindowId | null): Electron.WebContents | null {
@@ -288,34 +242,6 @@ export class WebviewService extends BaseService {
       throw new Error('The caller does not own this webview')
     }
     return guest
-  }
-
-  /** Annotation routes accept agent browser guests too; link policy stays site-only. */
-  private requireOwnedAnnotationWebview(webviewId: number, senderId: WindowId | null) {
-    const guest = this.findOwnedGuest(webviewId, senderId)
-    if (!guest || !isAnnotationCapableSession(guest.session)) {
-      throw new Error('The caller does not own this webview')
-    }
-    return guest
-  }
-
-  async exportAnnotations(input: ExportAnnotationsInput, senderId: WindowId | null): Promise<string> {
-    const guest = this.requireOwnedAnnotationWebview(input.webviewId, senderId)
-    const annotationSession = this.annotationSessions.get(input.webviewId)
-    if (!annotationSession?.isFor(guest)) throw new Error('Annotation document session is stale')
-
-    return annotationSession.run(input.documentSessionId, async (signal) => {
-      const markdown = await exportAnnotationDocument({
-        guest,
-        target: input.target,
-        annotations: input.annotations,
-        signal
-      })
-      if (this.requireOwnedAnnotationWebview(input.webviewId, senderId) !== guest) {
-        throw new Error('The caller does not own this webview')
-      }
-      return markdown
-    })
   }
 
   setSpellCheckerEnabled(webviewId: number, isEnable: boolean, senderId: WindowId | null): void {

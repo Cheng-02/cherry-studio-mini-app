@@ -40,12 +40,10 @@ export class MediaProtocolService extends BaseService {
         const url = new URL(details.url)
         const entry = this.stores.get(url.hostname as MediaKind)?.get(url.pathname.slice(1))
         const access = entry?.access
-        const isToolResult = url.hostname === 'tool-result'
         callback({
           cancel: Boolean(
-            (access || isToolResult) &&
-            ((access && details.webContentsId !== access.webContentsId) ||
-              (isToolResult && details.webContentsId === undefined) ||
+            access &&
+            (details.webContentsId !== access.webContentsId ||
               !details.frame ||
               details.frame !== details.frame.top ||
               !isAppRendererUrl(details.frame.url))
@@ -90,22 +88,6 @@ export class MediaProtocolService extends BaseService {
     }
     const url = new URL(request.url)
     const kind = url.hostname
-    if (kind === 'tool-result') {
-      const { parseToolResultImageUrl, readToolResultImage } =
-        await import('@main/ai/messages/toolResultImageResources')
-      const identity = parseToolResultImageUrl(url)
-      if (!identity) return new Response('Invalid tool result image', { status: 400 })
-      const image = await readToolResultImage(identity, identity.imageIndex)
-      if (!image) return new Response('Not found', { status: 404 })
-      return new Response(request.method === 'HEAD' ? null : new Uint8Array(image.data), {
-        headers: {
-          'Content-Type': image.mimeType,
-          'Content-Length': String(image.data.length),
-          'Cache-Control': 'no-store'
-        }
-      })
-    }
-
     if (!MEDIA_KINDS.has(kind)) {
       return new Response('Unknown media kind', { status: 400 })
     }

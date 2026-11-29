@@ -1,4 +1,4 @@
-import { Bell, Cloud, HardDrive, Info, Palette, Settings2 } from 'lucide-react'
+import { Bell, HardDrive, Info, Palette, Settings2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { createElement } from 'react'
 
@@ -28,12 +28,11 @@ export const BUILTIN_TOOLS_GROUP_KEY = 'settings.menuGroups.builtinTools'
  * Single source of truth for the settings sidebar menu.
  * Array order = menu render order = search tie-break order.
  *
- * Mini-app-only build: keep the settings the mini-app runtime and the shared
- * model stack actually need (provider/model configuration, language, appearance,
- * notifications, data backup and about). Every other section is gone.
+ * Mini-app-only build: this list holds exactly the settings that still have a
+ * backing implementation (language, appearance, notifications, data backup and
+ * about). The provider/model stack is gone, so its section is gone too.
  */
 export const settingsMenu: readonly SettingsMenuEntry[] = [
-  { route: '/settings/provider', titleKey: 'settings.provider.title', icon: createElement(Cloud) },
   {
     route: '/settings/general',
     titleKey: 'settings.general.common.title',
