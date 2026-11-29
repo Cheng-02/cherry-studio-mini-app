@@ -14,7 +14,6 @@ import { AnalyticsService } from '@main/services/AnalyticsService'
 import { AppMenuService } from '@main/services/AppMenuService'
 import { AppService } from '@main/services/AppService'
 import { AppUpdaterService } from '@main/services/AppUpdaterService'
-import { AutoBackupService } from '@main/services/AutoBackupService'
 import { BinaryManager } from '@main/services/binaryManager'
 import { CommandService } from '@main/services/CommandService'
 import { ErrorReportingService } from '@main/services/errorReporting'
@@ -91,7 +90,6 @@ export const services = {
   BinaryManager,
   MiniAppRuntimeService,
   AppUpdaterService,
-  AutoBackupService,
   SchedulerService,
   JobManager
 } as const

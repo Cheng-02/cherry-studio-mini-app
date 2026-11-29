@@ -1,27 +1,16 @@
-import { DatabaseZap, FolderX, Globe2, LoaderCircle, ScrollText, Trash2 } from 'lucide-react'
+import { FolderX, Globe2, LoaderCircle, ScrollText, Trash2 } from 'lucide-react'
 import type React from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@cherrystudio/ui'
+import { Button, Checkbox, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cherrystudio/ui'
 import { loggerService } from '@logger'
 import { ipcApi } from '@renderer/ipc'
-import { createPopup, popup, type PopupInjectedProps } from '@renderer/services/popup'
+import { createPopup, type PopupInjectedProps } from '@renderer/services/popup'
 import { formatFileSize } from '@renderer/utils/file'
 import type { CacheCleanupGroup } from '@shared/types/cacheCleanup'
 import { CACHE_CLEANUP_GROUPS } from '@shared/types/cacheCleanup'
-import type { CacheCleanupGroupInspection, CacheCleanupSizeSnapshot } from '@shared/types/cacheCleanupIpc'
-
-import { hasLegacyV1Marker, inspectLegacyV1BrowserData } from './legacyV1BrowserData'
+import type { CacheCleanupGroupInspection } from '@shared/types/cacheCleanupIpc'
 
 const logger = loggerService.withContext('ClearCachePopup')
 
@@ -58,35 +47,10 @@ const CLEANUP_OPTIONS = [
     icon: ScrollText,
     titleKey: 'settings.data.clear_cache.options.logs.title',
     descriptionKey: 'settings.data.clear_cache.options.logs.description'
-  },
-  {
-    group: 'legacy_v1',
-    icon: DatabaseZap,
-    titleKey: 'settings.data.clear_cache.options.legacy_v1.title',
-    descriptionKey: 'settings.data.clear_cache.options.legacy_v1.description'
   }
 ] as const
 
 type Props = ClearCachePopupParams & PopupInjectedProps<void>
-
-function mergeLegacySizes(
-  mainInspection: CacheCleanupGroupInspection,
-  browserSize: CacheCleanupSizeSnapshot
-): CacheCleanupGroupInspection {
-  const knownBytes = [mainInspection.size.bytes, browserSize.bytes].filter((bytes): bytes is number => bytes !== null)
-  const bytes = knownBytes.length === 0 ? null : knownBytes.reduce((total, value) => total + value, 0)
-  const completeness =
-    mainInspection.size.completeness === 'partial' || browserSize.completeness === 'partial' ? 'partial' : 'complete'
-
-  return {
-    ...mainInspection,
-    size: {
-      bytes,
-      accuracy: bytes === null ? 'unavailable' : 'estimated',
-      completeness
-    }
-  }
-}
 
 function createLoadingOptionStates(): Record<CacheCleanupGroup, CleanupOptionState> {
   return Object.fromEntries(CACHE_CLEANUP_GROUPS.map((group) => [group, { loading: true }])) as Record<
@@ -96,7 +60,7 @@ function createLoadingOptionStates(): Record<CacheCleanupGroup, CleanupOptionSta
 }
 
 function getVisibleCleanupGroups(): CacheCleanupGroup[] {
-  return CACHE_CLEANUP_GROUPS.filter((group) => group !== 'legacy_v1' || hasLegacyV1Marker())
+  return CACHE_CLEANUP_GROUPS.filter((group) => group !== 'legacy_v1')
 }
 
 async function inspectCleanupGroup(
@@ -107,12 +71,8 @@ async function inspectCleanupGroup(
     signal.throwIfAborted()
     const response = await ipcApi.request('app.cache_cleanup.inspect', { groups: [group] })
     signal.throwIfAborted()
-    let inspection = response.results[0]
+    const inspection = response.results[0]
     if (!inspection) throw new Error(`Missing cache cleanup inspection for ${group}`)
-
-    if (group === 'legacy_v1') {
-      inspection = mergeLegacySizes(inspection, await inspectLegacyV1BrowserData(signal))
-    }
     return inspection
   } catch (error) {
     if (signal.aborted) throw error
@@ -190,28 +150,6 @@ export const ClearCachePopupContainer: React.FC<Props> = ({ open, resolve, onCle
 
   const toggleGroup = async (group: CacheCleanupGroup, checked: boolean) => {
     if (cleaning) return
-
-    if (group === 'legacy_v1' && checked) {
-      const confirmed = await popup.confirm({
-        title: t('settings.data.clear_cache.legacy_warning.title'),
-        content: (
-          <Alert
-            type="error"
-            showIcon
-            className="shadow-none"
-            message={t('settings.data.clear_cache.legacy_warning.message')}
-            description={t('settings.data.clear_cache.legacy_warning.description')}
-          />
-        ),
-        icon: null,
-        okText: t('settings.data.clear_cache.legacy_warning.confirm'),
-        cancelText: t('common.cancel'),
-        okButtonProps: { danger: true },
-        maskClosable: false,
-        closable: false
-      })
-      if (!confirmed || !popupOpen.current) return
-    }
 
     setSelected((current) => {
       const next = new Set(current)

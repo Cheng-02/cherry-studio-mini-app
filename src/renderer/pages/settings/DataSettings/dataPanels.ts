@@ -1,7 +1,7 @@
 import * as z from 'zod'
 
 /** Menu keys of the data settings submenu panels (order = menu order) */
-export const DATA_PANEL_KEYS = ['data', 'local_backup'] as const
+export const DATA_PANEL_KEYS = ['data'] as const
 
 export type DataPanelKey = (typeof DATA_PANEL_KEYS)[number]
 

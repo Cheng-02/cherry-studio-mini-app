@@ -18,7 +18,6 @@ import { application } from '@application'
 import { loggerService } from '@logger'
 import { serviceList } from '@main/core/application/serviceRegistry'
 // Preboot phase — order matters. See core/preboot/README.md.
-import { prepareBackupRestoreSession, runBackupRestoreGate } from '@main/core/preboot/backupRestoreGate'
 import { configureChromiumFlags } from '@main/core/preboot/chromiumFlags'
 import { initCrashTelemetry } from '@main/core/preboot/crashTelemetry'
 import { requireSingleInstance } from '@main/core/preboot/singleInstance'
@@ -42,7 +41,6 @@ configureRemoteDebugging()
 initCrashTelemetry()
 // Freeze the path registry — bootstrap() asserts this completed.
 application.initPathRegistry()
-const isolatedRestoreSession = prepareBackupRestoreSession()
 initSentry()
 // Privileged schemes must be declared before the app is ready, and only ONCE per
 // process — startApp() itself awaits app.whenReady(), so this cannot move in there.
@@ -51,7 +49,7 @@ protocol.registerSchemesAsPrivileged([CHERRY_MEDIA_SCHEME_DECLARATION, MINI_APP_
 const logger = loggerService.withContext('MainEntry')
 
 const startApp = async () => {
-  // Reset before backup, migration, or services open user data.
+  // Reset before migration or services open user data.
   runDataReset()
 
   // userData relocation: a pending/failed relocation makes this a dedicated
@@ -59,12 +57,6 @@ const startApp = async () => {
   // opens files under the source tree. See services/userDataRelocation/README.md.
   const relocationResult = await runUserDataRelocation()
   if (relocationResult === 'handled') return
-
-  // Backup-restore gate: swap in a staged restored DB (if any) before the v2
-  // migration gate reads the DB. An isolated restore launch must relaunch
-  // before services can use the path registry's original session snapshot.
-  const restoreResult = await runBackupRestoreGate(isolatedRestoreSession)
-  if (restoreResult === 'handled') return
 
   // Mini-app-only fork: legacy Cherry Studio data migration is not supported,
   // so the upgrade gate would block first launch against an existing profile.

@@ -22,7 +22,6 @@ import { useWindowRuntime } from '@renderer/hooks/useWindowRuntime'
 import type { Tab } from '@shared/data/cache/cacheValueTypes'
 
 import { useAppUpdateHandler } from './hooks/useAppUpdateHandler'
-import { useAutoBackupEvents } from './hooks/useAutoBackupEvents'
 import { PrivacyPolicyUpdateGate } from './privacy/PrivacyPolicyUpdateGate'
 
 const logger = loggerService.withContext('MainApp')
@@ -43,7 +42,6 @@ function MainWindowRuntime(): null {
   }, [])
 
   useAppUpdateHandler()
-  useAutoBackupEvents()
 
   return null
 }

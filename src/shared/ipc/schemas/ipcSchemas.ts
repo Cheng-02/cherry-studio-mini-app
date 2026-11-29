@@ -4,7 +4,6 @@ import { type AiEventSchemas, aiRequestSchemas } from './ai'
 import { type ApiGatewayEventSchemas, apiGatewayRequestSchemas } from './apiGateway'
 import { type AppEventSchemas, appRequestSchemas } from './app'
 import { assistantRequestSchemas } from './assistant'
-import { type BackupEventSchemas, backupRequestSchemas } from './backup'
 import { type BinaryEventSchemas, binaryRequestSchemas } from './binary'
 import { type BrowserEventSchemas, browserRequestSchemas } from './browser'
 import { type ChannelEventSchemas, channelRequestSchemas } from './channel'
@@ -56,7 +55,6 @@ export const ipcRequestSchemas = {
   ...agentRequestSchemas,
   ...apiGatewayRequestSchemas,
   ...appRequestSchemas,
-  ...backupRequestSchemas,
   ...binaryRequestSchemas,
   ...browserRequestSchemas,
   ...channelRequestSchemas,
@@ -110,7 +108,6 @@ export type IpcRoute = keyof IpcRequestSchemas
 export type IpcEventSchemas = AiEventSchemas &
   ApiGatewayEventSchemas &
   AppEventSchemas &
-  BackupEventSchemas &
   BinaryEventSchemas &
   BrowserEventSchemas &
   ChannelEventSchemas &

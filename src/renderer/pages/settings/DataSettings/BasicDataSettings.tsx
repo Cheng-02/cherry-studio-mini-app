@@ -1,4 +1,4 @@
-import { FolderOpen, FolderOutput, SaveIcon } from 'lucide-react'
+import { FolderOutput } from 'lucide-react'
 import type React from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,15 +36,7 @@ import type { CacheCleanupSizeSnapshot } from '@shared/types/cacheCleanupIpc'
 import { LOG_RETENTION_DAYS } from '@shared/types/logger'
 import type { UserDataRelocationValidationReason } from '@shared/types/userDataRelocation'
 
-import BackupPopup from './BackupPopup'
 import ClearCachePopup from './ClearCachePopup'
-import {
-  beginLegacyV1Cleanup,
-  clearLegacyV1BrowserData,
-  finalizeLegacyV1Cleanup,
-  mergeLegacyV1CleanupResults
-} from './legacyV1BrowserData'
-import RestorePopup from './RestorePopup'
 
 const DATA_SETTINGS_SUBTLE_TEXT_COLOR = 'var(--foreground-tertiary)'
 const logger = loggerService.withContext('BasicDataSettings')
@@ -55,7 +47,6 @@ const BasicDataSettings: React.FC = () => {
   const [cacheSize, setCacheSize] = useState<CacheCleanupSizeSnapshot | null>()
   const [clearingCache, setClearingCache] = useState(false)
   const { theme } = useTheme()
-  const [skipBackupFile, setSkipBackupFile] = usePreference('data.backup.general.skip_backup_file')
   const [enableDataCollection, setEnableDataCollection] = usePreference('app.privacy.data_collection.enabled')
   const [logRetentionDays, setLogRetentionDays] = usePreference('app.logs.retention_days')
   const refreshCacheSize = useCallback(async () => {
@@ -213,30 +204,8 @@ const BasicDataSettings: React.FC = () => {
       onClear: async (groups) => {
         setClearingCache(true)
         try {
-          const legacyRequested = groups.includes('legacy_v1')
-          const legacyMarkerReady = !legacyRequested || beginLegacyV1Cleanup()
-          const runnableGroups = legacyMarkerReady ? groups : groups.filter((group) => group !== 'legacy_v1')
-          const mainResult =
-            runnableGroups.length > 0
-              ? await ipcApi.request('app.cache_cleanup.run', { groups: runnableGroups })
-              : { results: [] }
+          const mainResult = await ipcApi.request('app.cache_cleanup.run', { groups })
           const results = [...mainResult.results]
-
-          if (legacyRequested && legacyMarkerReady) {
-            const legacyIndex = results.findIndex(({ group }) => group === 'legacy_v1')
-            const mainLegacyResult = results[legacyIndex]
-            if (!mainLegacyResult) throw new Error('Missing main-process v1 cleanup result')
-            results[legacyIndex] = finalizeLegacyV1Cleanup(
-              mergeLegacyV1CleanupResults(
-                mainLegacyResult,
-                await clearLegacyV1BrowserData(() =>
-                  toast.warning(t('settings.data.clear_cache.waiting_for_legacy_database'))
-                )
-              )
-            )
-          } else if (legacyRequested) {
-            results.push({ group: 'legacy_v1', status: 'failed' })
-          }
 
           const hasFailures = results.some(({ status }) => ['partial', 'skipped', 'failed'].includes(status))
           if (hasFailures) {
@@ -279,31 +248,6 @@ const BasicDataSettings: React.FC = () => {
 
   return (
     <>
-      <SettingGroup theme={theme}>
-        <SettingTitle>{t('settings.data.title')}</SettingTitle>
-        <SettingDivider />
-        <SettingRow id="setting-data-data-backup-restore" className="scroll-mt-6">
-          <SettingRowTitle>{t('settings.general.backup.title')}</SettingRowTitle>
-          <RowFlex className="justify-between gap-1.25">
-            <Button onClick={() => BackupPopup.show()} variant="outline">
-              <SaveIcon size={14} />
-              {t('settings.general.backup.button')}
-            </Button>
-            <Button onClick={() => RestorePopup.show()} variant="outline">
-              <FolderOpen size={14} />
-              {t('settings.general.restore.button')}
-            </Button>
-          </RowFlex>
-        </SettingRow>
-        <SettingDivider />
-        <SettingRow id="setting-data-data-skip-file-data" className="scroll-mt-6">
-          <SettingRowTitle className="flex items-center gap-1.5">
-            {t('settings.data.backup.skip_file_data_title')}{' '}
-            <HelpTooltip content={t('settings.data.backup.skip_file_data_help')} />
-          </SettingRowTitle>
-          <Switch checked={skipBackupFile} onCheckedChange={(value) => void setSkipBackupFile(value)} />
-        </SettingRow>
-      </SettingGroup>
       <SettingGroup theme={theme}>
         <SettingTitle>{t('settings.data.data.title')}</SettingTitle>
         <SettingDivider />

@@ -104,6 +104,7 @@ export class FileObservationSession {
           }
           unsubscribe = ipcApi.on('file.observe.changed', (event) => {
             if (event.subscriptionId !== resource?.subscriptionId || event.revision <= resource.revision) return
+            if (!resource) return
             resource = event
             this.update(event.coverage)
             if (event.coverage !== 'live')

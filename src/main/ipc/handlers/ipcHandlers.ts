@@ -3,7 +3,6 @@ import type { IpcRequestSchemas } from '@shared/ipc/schemas/ipcSchemas'
 import type { IpcHandlersFor } from '@shared/ipc/types'
 
 import { appHandlers } from './app'
-import { backupHandlers } from './backup'
 import { externalAppHandlers } from './externalApp'
 import { fileHandlers } from './file'
 import { fileObservationHandlers } from './fileObservation'
@@ -43,7 +42,6 @@ const removedHandlers = new Proxy(
 export const ipcHandlers: IpcHandlersFor<IpcRequestSchemas> = {
   ...removedHandlers,
   ...appHandlers,
-  ...backupHandlers,
   ...externalAppHandlers,
   ...fileHandlers,
   ...fileObservationHandlers,
