@@ -1,4 +1,4 @@
-name: Release mini-app build (Windows)
+name: Release mini-app build (Windows + macOS)
 
 on:
   workflow_dispatch:
@@ -62,7 +62,80 @@ jobs:
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: cherry-studio-miniapp-win-x64
+          name: minidock-win-x64
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach to GitHub Release
+        if: ${{ inputs.tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(release-assets/*)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No release assets found"
+            exit 1
+          fi
+          gh release upload "${{ inputs.tag }}" "${files[@]}" --clobber
+
+  macos:
+    name: macOS ${{ matrix.arch }} (unsigned)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Repair peer links for electron-builder
+        run: node scripts/packaging/ci-link-peers.cjs
+
+      - name: Install Electron binary
+        run: node node_modules/electron/install.js
+
+      - name: Build main / preload / renderer
+        run: npx electron-vite build
+
+      - name: Package (unsigned)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CHERRY_MINiapp_SLIM: '1'
+        run: npx electron-builder --mac --${{ matrix.arch }} --publish never
+
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          shopt -s nullglob
+          cp dist/*.dmg dist/*.zip dist/latest-mac.yml dist/*.blockmap release-assets/ 2>/dev/null || true
+          ls -la release-assets
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: minidock-mac-${{ matrix.arch }}
           path: release-assets/*
           if-no-files-found: error
           retention-days: 14

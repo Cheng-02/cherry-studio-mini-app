@@ -82,6 +82,22 @@ npx electron-vite dev
 - 启动日志里的 `BinaryManager ... version marker missing` 属于上述未下载的 CLI 工具，不影响小程序
 - 开发模式使用独立数据目录 `%APPDATA%\CherryStudioDev`（macOS 为 `~/Library/Application Support/CherryStudioDev`）；已有旧数据目录时会恢复上次打开的标签，删除该目录即可从「小程序」页干净启动
 
+## macOS 构建
+
+Release 同时提供 macOS 包（`MiniDock-<version>-<arch>.dmg` / `.zip`）：
+
+- `x64`：Intel / 黑苹果
+- `arm64`：Apple Silicon
+
+构建由 GitHub Actions 在对应的 macOS runner 上完成，未签名、未公证。首次打开如果被 Gatekeeper 拦住：
+
+```bash
+xattr -cr /Applications/MiniDock.app
+open /Applications/MiniDock.app
+```
+
+macOS 首次启动同样会尝试接管旧的 `~/Library/Application Support/CherryStudio` 配置（小程序列表与登录态）。
+
 ## 当前状态
 
 - `typecheck:web`、`typecheck:node`、`electron-vite build` 均通过

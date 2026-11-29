@@ -74,6 +74,18 @@ await writeIcns(path.join(build, 'icon.icns'))
 // Renderer logo used by About.
 await writeFile(path.join(root, 'src/renderer/assets/images/logo.png'), square)
 
+// DMG background (light, brand-tinted, no platform-specific artwork).
+const dmgSvg = await readFile(path.join(build, 'dmg-background.svg'))
+for (const [name, width, height] of [
+  ['dmg-background.png', 1200, 760],
+  ['dmg-background@2x.png', 2400, 1520]
+]) {
+  await writeFile(
+    path.join(build, name),
+    await sharp(dmgSvg, { density: 384 }).resize(width, height, { fit: 'fill' }).png().toBuffer()
+  )
+}
+
 // Tray: full-colour app icon on Windows/Linux, monochrome template glyphs on macOS.
 const glyph = `<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
   <rect x="64" y="169" width="140" height="26" rx="13" fill="COLOR"/>

@@ -82,7 +82,11 @@ export function resolveUserDataLocation(): void {
   const legacyHasDatabase = fs.existsSync(path.join(legacyUserData, 'Data', 'cherrystudio.sqlite'))
   if (!newHasDatabase && legacyHasDatabase) {
     app.setPath('userData', legacyUserData)
-    app.setAppLogsPath(path.join(legacyUserData, 'logs'))
+    app.setAppLogsPath(
+      process.platform === 'darwin'
+        ? path.join(app.getPath('home'), 'Library', 'Logs', 'CherryStudio')
+        : path.join(legacyUserData, 'logs')
+    )
     logger.info('Adopted legacy CherryStudio userData', { legacyUserData })
     return
   }

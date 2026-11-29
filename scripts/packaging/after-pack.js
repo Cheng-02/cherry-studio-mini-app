@@ -50,7 +50,8 @@ function installComputerUseRuntime(context) {
 exports.installComputerUseRuntime = installComputerUseRuntime
 
 exports.default = async function (context) {
-  installComputerUseRuntime(context)
+  // Mini-app-only builds never spawn the Computer Use runtime.
+  if (process.env.CHERRY_MINiapp_SLIM !== '1') installComputerUseRuntime(context)
   const platform = context.packager.platform.name
   if (platform === 'windows') {
     fs.rmSync(path.join(context.appOutDir, 'LICENSE.electron.txt'), { force: true })
