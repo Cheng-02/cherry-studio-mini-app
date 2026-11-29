@@ -22,7 +22,6 @@ import { MINI_APP_BRIDGE_CHANNEL, MINI_APP_STREAM_CHANNEL } from '@shared/ipc/sc
 import { MINI_APP_SCHEME, MiniAppManifestSchema, resolveLocalizedText } from '@shared/types/miniAppManifest'
 
 import { ACTIVITY_COUNT_FLUSH_MS, miniAppActivityLog } from '../activityLog'
-import { aiCapability } from '../capabilities/ai'
 import { networkCapability } from '../capabilities/network'
 import { resetHiddenBudgets } from '../capabilities/quota'
 import { pendingDeclaredAdditions } from '../grants'
@@ -350,7 +349,6 @@ export class MiniAppRuntimeService extends BaseService {
     this.guestVisible.delete(webContentsId)
     resetHiddenBudgets(webContentsId)
     // The abort above never reaches a dead listener, so the calls settle here or never.
-    aiCapability.forgetGuest(webContentsId)
     networkCapability.forgetGuest(webContentsId)
     // The app's last instance is gone: its counts land now, not at the next minute.
     if (appId !== undefined && this.guestsOf(appId).length === 0) void miniAppActivityLog.flush(appId)

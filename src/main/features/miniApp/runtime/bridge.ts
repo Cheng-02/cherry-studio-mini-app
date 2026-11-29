@@ -18,7 +18,6 @@ import type { BridgeResult, CherryPublicError } from '@shared/ipc/schemas/miniAp
 import { declaredGrantKeys, MiniAppManifestSchema, type MiniAppMethod } from '@shared/types/miniAppManifest'
 
 import { miniAppActivityLog } from '../activityLog'
-import { aiCapability } from '../capabilities/ai'
 import { clipboardCapability } from '../capabilities/clipboard'
 import { fileCapability } from '../capabilities/file'
 import { networkCapability } from '../capabilities/network'
@@ -89,11 +88,6 @@ const ROUTES: Record<MiniAppMethod, Handler> = {
     const granted = new Set(listGrants(appId))
     return Object.fromEntries(declaredGrantKeys(manifest).map((k) => [k, granted.has(k)]))
   },
-
-  'ai.chat': (appId, params, emit, senderId, _requestId, callId) =>
-    aiCapability.chat(appId, params, emit, senderId, callId),
-  'ai.cancel': (appId, params, _emit, senderId) => aiCapability.cancel(appId, params, senderId),
-  'ai.getCapabilities': (appId, params) => aiCapability.getCapabilities(appId, params),
 
   'storage.get': (appId, params) => storageCapability.get(appId, params),
   'storage.set': (appId, params) => storageCapability.set(appId, params),

@@ -50,9 +50,6 @@ const FILE_PATTERN = /^activity\.(\d{4}-\d{2}-\d{2})\.log$/
 const TIER = {
   'app.getInfo': 'count',
   'app.getPermissions': 'count',
-  'ai.chat': 'event',
-  'ai.getCapabilities': 'count',
-  'ai.cancel': 'count',
   'storage.get': 'count',
   'storage.set': 'count',
   'storage.delete': 'count',
@@ -102,14 +99,6 @@ function facetOf(method: MiniAppMethod, params: Params, result: unknown): Facet 
       return out ? { chars: str(out.text).length } : undefined
     case 'file.export':
       return out ? { saved: out.saved === true } : undefined
-    case 'ai.chat': {
-      const messages = Array.isArray(params?.messages) ? params.messages : []
-      const bytes = messages.reduce(
-        (sum: number, m) => sum + Buffer.byteLength(str((m as { content?: unknown })?.content)),
-        0
-      )
-      return { model: str(params?.model) || 'default', messages: messages.length, bytes }
-    }
     default:
       return undefined
   }

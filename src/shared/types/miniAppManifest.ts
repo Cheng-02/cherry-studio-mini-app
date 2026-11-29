@@ -40,12 +40,6 @@ export const MINI_APP_METHODS = {
   // gating it would only leave an app blind to which optional permissions it has.
   'app.getPermissions': { gate: 'none' },
 
-  'ai.chat': { gate: 'grant' },
-  'ai.getCapabilities': { gate: 'sibling' },
-  // `none`, not `sibling`: stopping your own call is not a capability, and gating it
-  // would make "stop spending my money" harder to reach than starting to spend it.
-  'ai.cancel': { gate: 'none' },
-
   'storage.get': { gate: 'grant' },
   'storage.set': { gate: 'grant' },
   'storage.delete': { gate: 'grant' },
