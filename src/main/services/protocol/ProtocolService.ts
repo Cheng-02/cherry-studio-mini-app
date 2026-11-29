@@ -267,7 +267,7 @@ export class ProtocolService extends BaseService {
       }
 
       const desktopFileContent = `[Desktop Entry]
-Name=Cherry Studio
+Name=MiniDock
 Exec=${escapePathForExec(appPath)} %U
 Terminal=false
 Type=Application

@@ -6,7 +6,7 @@ on:
       tag:
         description: 'Release tag to attach artifacts to (leave empty to only keep workflow artifacts)'
         required: false
-        default: 'v2.2.3-miniapp.1'
+        default: 'v2.2.3-minidock.1'
 
 permissions:
   contents: write

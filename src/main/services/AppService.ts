@@ -86,10 +86,10 @@ export class AppService extends BaseService {
         // Create desktop file content
         const desktopContent = `[Desktop Entry]
   Type=Application
-  Name=Cherry Studio
-  Comment=A powerful AI assistant for producer.
+  Name=MiniDock
+  Comment=A lightweight hub for web mini apps.
   Exec=${executablePath}
-  Icon=cherrystudio
+  Icon=minidock
   Terminal=false
   StartupNotify=false
   Categories=Development;Utility;

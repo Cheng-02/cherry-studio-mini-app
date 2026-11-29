@@ -70,6 +70,23 @@ export function resolveUserDataLocation(): void {
     return
   }
 
+  // MiniDock is a rebrand of the previous Cherry Studio profile. Adopt the old
+  // default directory once so the mini-app list, settings and website logins
+  // survive the rename. A fresh MiniDock profile always wins after that.
+  const defaultUserData = app.getPath('userData')
+  const legacyUserData = path.join(app.getPath('appData'), 'CherryStudio')
+  // Electron may have created the new directory (cache, crashpad) before this
+  // runs, so "directory missing" is not a reliable first-run signal. The
+  // SQLite file is only created once the app actually booted a profile.
+  const newHasDatabase = fs.existsSync(path.join(defaultUserData, 'Data', 'cherrystudio.sqlite'))
+  const legacyHasDatabase = fs.existsSync(path.join(legacyUserData, 'Data', 'cherrystudio.sqlite'))
+  if (!newHasDatabase && legacyHasDatabase) {
+    app.setPath('userData', legacyUserData)
+    app.setAppLogsPath(path.join(legacyUserData, 'logs'))
+    logger.info('Adopted legacy CherryStudio userData', { legacyUserData })
+    return
+  }
+
   if (isPortable) {
     const portableDir = process.env.PORTABLE_EXECUTABLE_DIR
     const portablePath = path.join(portableDir || app.getPath('exe'), 'data')

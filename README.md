@@ -1,8 +1,8 @@
-# Cherry Studio · 小程序精简版
+# MiniDock · 小程序坞
 
-本项目是 [CherryHQ/cherry-studio](https://github.com/CherryHQ/cherry-studio) **v2.2.3** 的精简分支，只保留「小程序（Mini Apps）」板块，用于把 Cherry Studio 当作小程序容器/运行环境使用。基于上游代码（MIT 协议），非 Cherry 官方发行版。
+MiniDock（小程序坞）是 [CherryHQ/cherry-studio](https://github.com/CherryHQ/cherry-studio) **v2.2.3** 的精简分支，只保留「小程序（Mini Apps）」板块，用来聚合各种 AI 的网页版。基于上游代码（MIT 协议），非 Cherry 官方发行版。
 
-> This is a **mini-apps-only fork** of Cherry Studio v2.2.3 (MIT). The desktop app boots straight into the Mini Apps module; chat, assistants, agents, knowledge base, paintings, translate, code, files, notes, marketplace and scheduled tasks are removed from the UI **and from the main process**.
+> **MiniDock** is a mini-apps-only fork of Cherry Studio v2.2.3 (MIT). The desktop app boots straight into the Mini Apps module; chat, assistants, agents, knowledge base, paintings, translate, code, files, notes, marketplace and scheduled tasks are removed from the UI **and from the main process**.
 
 ## 保留的能力
 

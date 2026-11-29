@@ -1,14 +1,14 @@
 {
-  "name": "CherryStudio",
+  "name": "minidock",
   "version": "2.2.3",
   "private": true,
-  "description": "Cherry Studio fork trimmed to the Mini Apps module only.",
+  "description": "MiniDock — a lightweight hub for web mini apps, forked from Cherry Studio v2.2.3.",
   "homepage": "https://github.com/Cheng-02/cherry-studio-mini-app",
   "repository": {
     "type": "git",
     "url": "https://github.com/Cheng-02/cherry-studio-mini-app.git"
   },
-  "author": "support@cherry-ai.com",
+  "author": "Cheng-02",
   "main": "./out/main/main.js",
   "scripts": {
     "agent-notes:check-transition": "tsx scripts/docsGovernance/verify-agent-note-transitions.ts",

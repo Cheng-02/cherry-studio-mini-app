@@ -6,8 +6,8 @@ import { application } from '@application'
 import type { AppEdition } from '@shared/types/appEdition'
 
 const APPLICATION_IDS = {
-  global: 'com.kangfenmao.CherryStudio',
-  cn: 'com.cherryai.cherrystudio.cn'
+  global: 'com.cheng02.minidock',
+  cn: 'com.cheng02.minidock.cn'
 } as const satisfies Record<AppEdition, string>
 
 function parseAppEdition(value: unknown): AppEdition {
