@@ -87,6 +87,9 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      # The plan allows one hosted macOS job at a time; running them in
+      # parallel cancels the second one before it ever gets a runner.
+      max-parallel: 1
       matrix:
         include:
           - arch: x64
@@ -104,7 +107,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
